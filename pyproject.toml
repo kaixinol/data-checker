@@ -13,11 +13,6 @@ dependencies = [
 ]
 [project.entry-points."uniinfo.plugins"]
 check = "data_checker.core:run_check"
-[dependency-groups]
-dev = [
-    "uniinfo-editor @ git+https://github.com/CollegesChat/uniinfo-editor"
-]
+# uniinfo-editor 是宿主，非依赖；本地见 ../dev.sh
 [tool.setuptools.packages.find]
 where = ["src"]
-[tool.uv.sources]
-uniinfo-editor = { path = "../uniinfo-editor" }
