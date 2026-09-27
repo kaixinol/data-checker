@@ -12,7 +12,7 @@ from uniinfo_editor import cli_group, register_plugin
 from data_checker.pairs import merge_groups, pending_groups, typo_pairs
 from data_checker.render import limited, render, render_groups
 from data_checker.rules import joke_rule, level_rule
-from data_checker.select import choose, clip
+from data_checker.select import choose
 
 if TYPE_CHECKING:
     from uniinfo_editor import UniInfoTUI
@@ -135,7 +135,7 @@ def merge_cmds(canon: str, members: list[str]) -> list[Cmd]:
 
 
 def merge_label(canon: str, members: list[str], counts: Counter[str]) -> str:
-    return clip(f'{canon} ← ' + ' | '.join(f'{m}({counts[m]})' for m in members))
+    return f'{canon} ← ' + ' | '.join(f'{m}({counts[m]})' for m in members)
 
 
 # =====================================================================
@@ -185,7 +185,7 @@ def check_joke(
     if pick:
         chosen = pick_rows(
             '勾选要处理的校名（逐条答卷生成 del）',
-            [(n, clip(f'{n} ({counts[n]}) · {rules[n]}')) for n in names],
+            [(n, f'{n} ({counts[n]}) · {rules[n]}') for n in names],
         )
         emit([cmd for n in chosen for cmd in map(del_cmd, ids[n])], apply)
 
@@ -223,7 +223,7 @@ def check_school(
     if pick:
         chosen = pick_rows(
             '勾选要处理的校名（逐条答卷生成 del）',
-            [(n, clip(f'{n} ({counts[n]}) · {rules[n]}')) for n in names],
+            [(n, f'{n} ({counts[n]}) · {rules[n]}') for n in names],
         )
         emit([cmd for n in chosen for cmd in map(del_cmd, ids[n])], apply)
 
@@ -351,7 +351,7 @@ def check_typo(
     if pick:
         chosen = pick_rows(
             '勾选要纠正的写法（逐条生成 normalize）',
-            [(n, clip(f'{n} ({wrong[n]}) → {suggest[n]} · {kinds[n]}')) for n in names],
+            [(n, f'{n} ({wrong[n]}) → {suggest[n]} · {kinds[n]}') for n in names],
         )
         emit([normalize_cmd(n, suggest[n]) for n in chosen], apply)
 
