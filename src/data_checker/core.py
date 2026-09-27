@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, TypeVar
 
 import click
-from rich.console import Console
+from rich import get_console
 from uniinfo_editor import cli_group, register_plugin
 
 from data_checker.pairs import merge_groups, pending_groups, typo_pairs
@@ -117,8 +117,8 @@ def emit(cmds: list[Cmd], apply: bool) -> None:
     lines = [' '.join([name, *(quote(a) for a in argv)]) for name, argv, _ in cmds]
     if not apply:
         logger.info(f'共 {len(cmds)} 条指令（加 --exec 立即执行）：')
-        # 直接输出，别让 RichHandler 把带引号的长行折开
-        Console(soft_wrap=True, markup=False).print('\n'.join(lines))
+        # 别让 RichHandler 把带引号的长行折开
+        get_console().print('\n'.join(lines), soft_wrap=True, markup=False)
         return
 
     ctx = click.get_current_context()

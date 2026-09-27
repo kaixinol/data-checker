@@ -2,7 +2,7 @@ import logging
 from collections import Counter
 from typing import TypeVar
 
-from rich.console import Console
+from rich import get_console
 from rich.table import Table
 
 logger = logging.getLogger('uniinfo')
@@ -41,7 +41,7 @@ def render(
             row.append(kinds.get(name, ''))
         row.append(' '.join(sample))
         table.add_row(*row)
-    Console().print(table)
+    get_console().print(table)
 
 
 def render_groups(
@@ -63,4 +63,4 @@ def render_groups(
         others = ' | '.join(f'{m}({counts[m]})' for m in members if m != canon)
         sample = ids[canon] if verbose else ids[canon][:3]
         table.add_row(canon, str(counts[canon]), others, ' '.join(sample))
-    Console().print(table)
+    get_console().print(table)
