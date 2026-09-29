@@ -3,17 +3,27 @@ from collections import Counter
 from collections.abc import Iterable, Iterator
 from functools import lru_cache
 
-from pypinyin import lazy_pinyin
+from pypinyin import Style, lazy_pinyin, pinyin
+from pypinyin_dict.pinyin_data import pinyin as _pinyin_data
+from pypinyin_dict.phrase_pinyin_data import pinyin as _phrase_data
 from hanzi_chaizi import HanziChaizi
 
 from data_checker.normalize import PLACE, TIER, core_name, norm
 
+_pinyin_data.load()
+_phrase_data.load()
 _CHAIZI = HanziChaizi()
 
 
 @lru_cache(maxsize=None)
 def pinyin_of(name: str) -> tuple[str, ...]:
     return tuple(lazy_pinyin(name))
+
+
+@lru_cache(maxsize=None)
+def readings_of(name: str) -> tuple[frozenset[str], ...]:
+    """逐字候选读音集合（含多音字的全部读法），用于同音判定"""
+    return tuple(frozenset(pinyin(c, heteronym=True, style=Style.NORMAL)[0]) for c in name)
 
 
 @lru_cache(maxsize=None)
@@ -141,6 +151,12 @@ def typo_pairs(
 
         # 等长且整串同音：山西/陕西、福州/抚州 这类地名与虚词错误
         if len(na) == len(nb) and pinyin_of(na) == pinyin_of(nb):
+            out.append((lo, hi, '同音'))
+            continue
+        # 默认读音不同，但存在一组多音字读法使两串同音（如 长清/常清：长 cháng/zhǎng）
+        if len(na) == len(nb) and all(
+            x & y for x, y in zip(readings_of(na), readings_of(nb))
+        ):
             out.append((lo, hi, '同音'))
             continue
 
